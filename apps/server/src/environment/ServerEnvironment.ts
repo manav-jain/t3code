@@ -239,6 +239,7 @@ export const make = Effect.gen(function* () {
       threadActiveReorder: true,
       threadGroups: true,
       threadTitleRegeneration: true,
+      standupSummary: true,
       threadPullRequests: true,
       threadSlackThreads: true,
       pullRequestStackActions: true,
