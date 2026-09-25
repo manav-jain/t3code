@@ -118,6 +118,7 @@ import {
 import * as CheckpointDiffQuery from "./checkpointing/CheckpointDiffQuery.ts";
 import * as GitManager from "./git/GitManager.ts";
 import * as TextGeneration from "./textGeneration/TextGeneration.ts";
+import * as ProviderMcp from "./provider/mcp/ProviderMcp.ts";
 import * as EnvironmentTheme from "./environmentTheme.ts";
 import * as UsageLimitSources from "./usage/UsageLimitSources.ts";
 import * as Keybindings from "./keybindings.ts";
@@ -822,6 +823,7 @@ const buildAppUnderTest = (options?: {
             ...options?.layers?.providerAuth,
           }),
           Layer.mock(TextGeneration.TextGeneration)({}),
+          Layer.mock(ProviderMcp.ProviderMcp)({}),
           Layer.mock(ProviderInstanceRegistry)({
             getInstance: () => Effect.succeed(undefined),
             listInstances: Effect.succeed([]),
