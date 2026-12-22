@@ -2,6 +2,7 @@ import type { VcsStatusRemoteResult, VcsStatusResult } from "@t3tools/contracts"
 import { describe, expect, it } from "vite-plus/test";
 
 import {
+  buildGeneratedWorktreeBranchName,
   applyGitStatusStreamEvent,
   buildTemporaryWorktreeBranchName,
   isTemporaryWorktreeBranch,
@@ -161,6 +162,22 @@ describe("parseGitHubRepositoryNameWithOwnerFromRemoteUrl", () => {
     expect(
       parseGitHubRepositoryNameWithOwnerFromRemoteUrl("ssh://github.com/T3Tools/T3Code.git"),
     ).toBe("T3Tools/T3Code");
+  });
+});
+
+describe("buildGeneratedWorktreeBranchName", () => {
+  it("names development branches by the kind of work, never by the app", () => {
+    expect(buildGeneratedWorktreeBranchName("fix/login-timeout")).toBe("fix/login-timeout");
+    expect(buildGeneratedWorktreeBranchName("Chore/Bump Deps")).toBe("chore/bump-deps");
+    expect(buildGeneratedWorktreeBranchName("t3code/fix/login-timeout")).toBe("fix/login-timeout");
+    expect(buildGeneratedWorktreeBranchName("refs/heads/docs/setup")).toBe("docs/setup");
+  });
+
+  it("falls back to feat/ when the suggestion names no known type", () => {
+    expect(buildGeneratedWorktreeBranchName("login timeout")).toBe("feat/login-timeout");
+    expect(buildGeneratedWorktreeBranchName("t3code/login-timeout")).toBe("feat/login-timeout");
+    expect(buildGeneratedWorktreeBranchName("ring/order-address")).toBe("feat/ring/order-address");
+    expect(buildGeneratedWorktreeBranchName("  ")).toBe("feat/update");
   });
 });
 
