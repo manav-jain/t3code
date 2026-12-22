@@ -104,6 +104,46 @@ export function buildTemporaryWorktreeBranchName(
   return `${WORKTREE_BRANCH_PREFIX}/${token}`;
 }
 
+/** Conventional types a generated worktree branch leads with, like `fix/login-timeout`. */
+export const WORKTREE_BRANCH_TYPES = [
+  "feat",
+  "fix",
+  "chore",
+  "refactor",
+  "docs",
+  "perf",
+  "test",
+] as const;
+
+/**
+ * The name a worktree branch takes once its first message names the work:
+ * `<type>/<slug>` from the model's suggestion, `feat/` when it offers no known
+ * type. The `t3code/` prefix belongs only to temporary branches, so it is
+ * dropped if a suggestion carries it.
+ */
+export function buildGeneratedWorktreeBranchName(raw: string): string {
+  const normalized = raw
+    .trim()
+    .toLowerCase()
+    .replace(/^refs\/heads\//, "")
+    .replace(/['"`]/g, "");
+  const withoutPrefix = normalized.startsWith(`${WORKTREE_BRANCH_PREFIX}/`)
+    ? normalized.slice(`${WORKTREE_BRANCH_PREFIX}/`.length)
+    : normalized;
+  const fragment = withoutPrefix
+    .replace(/[^a-z0-9/_-]+/g, "-")
+    .replace(/\/+/g, "/")
+    .replace(/-+/g, "-")
+    .replace(/^[./_-]+|[./_-]+$/g, "")
+    .slice(0, 64)
+    .replace(/[./_-]+$/g, "");
+  const type = fragment.split("/")[0] ?? "";
+  if (fragment.includes("/") && (WORKTREE_BRANCH_TYPES as ReadonlyArray<string>).includes(type)) {
+    return fragment;
+  }
+  return `feat/${fragment.length > 0 ? fragment : "update"}`;
+}
+
 export function isTemporaryWorktreeBranch(refName: string): boolean {
   return TEMP_WORKTREE_BRANCH_PATTERN.test(refName.trim().toLowerCase());
 }

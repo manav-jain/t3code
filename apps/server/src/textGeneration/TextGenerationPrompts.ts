@@ -190,8 +190,9 @@ export function buildBranchNamePrompt(input: BranchNamePromptInput) {
     responseShape: "Return a JSON object with key: branch.",
     rules: [
       "Branch should describe the requested work from the user message.",
-      "Keep it short and specific (2-6 words).",
-      "Use plain words only, no issue prefixes and no punctuation-heavy text.",
+      "Start with the kind of work and a slash: feat/, fix/, chore/, refactor/, docs/, perf/, or test/.",
+      "Follow it with 2-6 plain words in kebab-case, like fix/login-timeout.",
+      "No issue numbers, no tool or product prefixes, and no punctuation-heavy text.",
       "If images are attached, use them as primary context for visual/UI issues.",
     ],
     message: input.message,
